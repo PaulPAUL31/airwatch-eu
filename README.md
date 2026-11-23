@@ -13,11 +13,11 @@ Ouvrir un terminal (Windows : touche Windows, taper « PowerShell », Entrée) e
 
 - **Windows** :
   ```
-  git clone <URL-DU-DEPOT> airwatch-eu; cd airwatch-eu; python run_all.py
+  git clone https://github.com/PaulPAUL31/airwatch-eu.git airwatch-eu; cd airwatch-eu; python run_all.py
   ```
 - **Mac / Linux** :
   ```
-  git clone <URL-DU-DEPOT> airwatch-eu && cd airwatch-eu && python3 run_all.py
+  git clone https://github.com/PaulPAUL31/airwatch-eu.git airwatch-eu && cd airwatch-eu && python3 run_all.py
   ```
 
 (Si le dossier est déjà téléchargé : se placer dedans et taper `python run_all.py`.)
