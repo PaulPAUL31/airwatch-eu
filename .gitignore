@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.env
+data/raw/*
+data/clean/*
+data/ml/
+data/.duckdb_tmp/
+data/.tmp_lake/
+models/*
+!**/.gitkeep
+.ipynb_checkpoints/
+logs/
+captures/
+*.egg-info/

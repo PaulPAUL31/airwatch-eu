@@ -1,0 +1,57 @@
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: airwatch
+      POSTGRES_PASSWORD: airwatch
+      POSTGRES_DB: airwatch
+    ports: ["5432:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+
+  api:
+    build: .
+    command: uvicorn airwatch.api.main:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://airwatch:airwatch@db:5432/airwatch
+    ports: ["8000:8000"]
+    volumes: ["./data:/app/data:ro"]   # les routes /map lisent le data lake (historique depuis 2013)
+    depends_on: [db]
+
+  # Toutes les heures : collecte EEA → nettoyage → base → prévisions (python -m airwatch.pipeline hourly)
+  # Ré-entraîner : docker compose run --rm pipeline python -m airwatch.pipeline retrain --profile small
+  pipeline:
+    build: .
+    command: sh -c "python -m airwatch.pipeline init && python -m airwatch.pipeline hourly --loop"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://airwatch:airwatch@db:5432/airwatch
+    volumes: ["./data:/app/data", "./models:/app/models"]   # data lake et modèles partagés avec la machine
+    depends_on: [db]
+    restart: unless-stopped
+
+  frontend:
+    image: nginx:alpine
+    volumes: ["./frontend:/usr/share/nginx/html:ro"]
+    ports: ["8080:80"]
+
+  # --- version big data : docker compose --profile bigdata up ---
+  kafka:
+    profiles: [bigdata]
+    image: bitnami/kafka:3.7
+    environment:
+      KAFKA_CFG_NODE_ID: 0
+      KAFKA_CFG_PROCESS_ROLES: controller,broker
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 0@kafka:9093
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+    ports: ["9092:9092"]
+
+  grafana:
+    profiles: [bigdata]
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    depends_on: [db]
+
+volumes:
+  dbdata:

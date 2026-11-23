@@ -1,0 +1,15 @@
+{ "version": "0.2.0", "configurations": [
+  { "name": "API (FastAPI)", "type": "debugpy", "request": "launch", "module": "uvicorn",
+    "args": ["airwatch.api.main:app", "--reload"], "envFile": "${workspaceFolder}/.env" },
+  { "name": "Pipeline : passage horaire", "type": "debugpy", "request": "launch",
+    "module": "airwatch.pipeline", "args": ["hourly"], "envFile": "${workspaceFolder}/.env" },
+  { "name": "Pipeline : ré-entraîner (small)", "type": "debugpy", "request": "launch",
+    "module": "airwatch.pipeline", "args": ["retrain", "--profile", "small"], "envFile": "${workspaceFolder}/.env" },
+  { "name": "Pipeline : ré-entraîner (full, PC puissant)", "type": "debugpy", "request": "launch",
+    "module": "airwatch.pipeline", "args": ["retrain", "--profile", "full"], "envFile": "${workspaceFolder}/.env" },
+  { "name": "Pipeline : backfill (test Lettonie)", "type": "debugpy", "request": "launch",
+    "module": "airwatch.pipeline", "args": ["backfill", "--countries", "LV"], "envFile": "${workspaceFolder}/.env" },
+  { "name": "Pipeline : rapport qualité", "type": "debugpy", "request": "launch",
+    "module": "airwatch.pipeline", "args": ["quality"], "envFile": "${workspaceFolder}/.env" },
+  { "name": "Pipeline : créer / mettre à jour la base", "type": "debugpy", "request": "launch",
+    "module": "airwatch.pipeline", "args": ["init"], "envFile": "${workspaceFolder}/.env" } ] }

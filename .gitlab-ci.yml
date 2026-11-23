@@ -1,0 +1,7 @@
+stages: [test]
+test:
+  image: python:3.12-slim
+  script:
+    - pip install -e ".[dev]"
+    - ruff check src tests
+    - pytest -q

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AirWatch EU</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2350ccaa'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f0e641'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="map" aria-label="Carte de la pollution en Europe"></div>
+
+  <!-- Carte d'en-tête : titre, polluant, heure affichée -->
+  <section class="card header-card">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>AirWatch EU</h1>
+        <p class="sub">Particules fines · mesures EEA &amp; prévisions 24 h</p>
+      </div>
+    </div>
+
+    <div class="segmented" role="radiogroup" aria-label="Polluant">
+      <button role="radio" aria-checked="true" data-pollutant="pm25">PM<sub>2.5</sub></button>
+      <button role="radio" aria-checked="false" data-pollutant="pm10">PM<sub>10</sub></button>
+    </div>
+
+    <div class="now">
+      <div class="now-time" id="now-time">—</div>
+      <div class="now-meta">
+        <span class="badge" id="kind-badge">—</span>
+        <span id="now-utc" class="muted"></span>
+      </div>
+    </div>
+
+    <dl class="stats">
+      <div><dt>Stations</dt><dd id="stat-n">—</dd></div>
+      <div><dt>Moyenne</dt><dd id="stat-mean">—</dd></div>
+      <div><dt>Maximum</dt><dd id="stat-max">—</dd></div>
+    </dl>
+  </section>
+
+  <!-- Légende -->
+  <section class="card legend-card" aria-label="Légende">
+    <h2>Indice européen <span class="muted">(seuils EAQI, µg/m³)</span></h2>
+    <ul id="legend" class="legend"></ul>
+    <ul class="legend legend-extra">
+      <li><span class="swatch swatch-missing"></span>Pas de mesure à cette heure</li>
+      <li><span class="swatch swatch-nodata"></span>Pays sans données</li>
+    </ul>
+  </section>
+
+  <!-- Détail d'une station (s'ouvre au clic) -->
+  <aside id="panel" class="card panel" hidden>
+    <button class="icon-btn close" id="panel-close" aria-label="Fermer">✕</button>
+    <p class="panel-kicker" id="panel-kicker"></p>
+    <h2 id="panel-title"></h2>
+    <p class="muted" id="panel-sub"></p>
+    <div class="panel-value">
+      <span id="panel-value">—</span><span class="unit">µg/m³</span>
+      <span class="chip" id="panel-chip"></span>
+    </div>
+    <p class="muted small" id="panel-when"></p>
+    <div id="chart" class="chart" aria-label="Évolution autour de l'heure choisie"></div>
+    <p class="muted small chart-note">Trait plein : mesuré · pointillés : prévu · ligne verticale : heure affichée</p>
+  </aside>
+
+  <!-- Barre de temps -->
+  <section class="card timebar" aria-label="Barre de temps">
+    <div class="tb-controls">
+      <button class="icon-btn" id="btn-day-back" title="−1 jour (Maj + ←)" aria-label="Reculer d'un jour">⏮</button>
+      <button class="icon-btn" id="btn-hour-back" title="−1 heure (←)" aria-label="Reculer d'une heure">◀</button>
+      <button class="icon-btn play" id="btn-play" title="Lecture (Espace)" aria-label="Lecture">▶</button>
+      <button class="icon-btn" id="btn-hour-fwd" title="+1 heure (→)" aria-label="Avancer d'une heure">▶</button>
+      <button class="icon-btn" id="btn-day-fwd" title="+1 jour (Maj + →)" aria-label="Avancer d'un jour">⏭</button>
+    </div>
+
+    <div class="tb-track-wrap">
+      <div class="tb-track" id="track" role="slider" tabindex="0" aria-label="Heure affichée"
+           aria-valuetext="">
+        <div class="tb-past"></div>
+        <div class="tb-future"></div>
+        <div class="tb-now" id="now-mark"><span>maintenant</span></div>
+        <div class="tb-ticks" id="ticks"></div>
+        <div class="tb-thumb" id="thumb"><div class="tb-bubble" id="bubble"></div></div>
+      </div>
+      <div class="tb-legend">
+        <span>◀ Historique mesuré (depuis 2013 — plus on recule, plus le temps défile vite)</span>
+        <span class="future-label">Prévision 24 h ▶</span>
+      </div>
+    </div>
+
+    <div class="tb-jump">
+      <input type="date" id="date-input" aria-label="Aller à une date">
+      <button class="btn" id="btn-now">Maintenant</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/colors.js"></script>
+  <script src="js/timebar.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
