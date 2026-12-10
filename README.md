@@ -7,7 +7,7 @@ RTU — Information Retrieval (DE0939) — Paul Millien & Javokhir Elmurodov.
 
 **Il faut** : [Python 3.11 ou plus récent](https://www.python.org/downloads/) (sous Windows, cocher
 « Add python.exe to PATH » pendant l'installation), [Git](https://git-scm.com/downloads), internet,
-≈ 30 Go libres. Rien d'autre : pas de Docker, pas de base de données.
+≈ 80 Go libres (profil `max`). Rien d'autre : pas de Docker, pas de base de données.
 
 Ouvrir un terminal (Windows : touche Windows, taper « PowerShell », Entrée) et coller **une seule ligne** :
 
@@ -32,6 +32,17 @@ Compter **une nuit**. L'écran affiche les étapes (« ÉTAPE 3/5… ») ; le jo
 - Si les données ont été copiées à la main dans `data/` (disque externe…), elles ne sont pas retéléchargées.
 - Options : `python run_all.py --quick` (vérification express, quelques minutes),
   `--profile small` (modèle léger), `--countries FR,DE` (quelques pays).
+
+## ◀ Récupérer les modèles entraînés sur une autre machine
+
+1. Copier les dossiers reçus dans le projet : `models/` → `models/`, et (pour l'historique complet sur la
+   carte) `clean/` → `data/clean/`.
+2. Une commande pour récupérer les mesures du jour et calculer les prévisions de toute l'Europe :
+   ```
+   python -m airwatch.pipeline hourly --no-db
+   ```
+   (sans `--no-db` si la base TimescaleDB tourne). Le modèle le plus complet est choisi automatiquement.
+3. `uvicorn airwatch.api.main:app` → carte sur http://localhost:8000/
 
 ## Démarrage pour développer (VS Code)
 1. Ouvre le dossier dans VS Code, accepte les extensions recommandées.

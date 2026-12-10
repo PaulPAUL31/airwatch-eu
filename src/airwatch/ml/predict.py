@@ -25,14 +25,28 @@ FORECAST_DIR = config.CLEAN_DIR / "forecasts"
 LOOKBACK_DAYS = 10  # assez pour les variables les plus longues (7 jours)
 
 
+PROFILE_RANK = {"test": 0, "small": 1, "full": 2, "max": 3}
+
+
 def load_model(pollutant: str) -> dict:
-    """Le modèle le plus récent pour ce polluant (fichiers models/<polluant>-<pays>-<profil>-<date>.joblib)."""
-    files = sorted(MODELS_DIR.glob(f"{pollutant}-*.joblib"), key=lambda f: f.stat().st_mtime)
-    if not files:
+    """Le meilleur modèle disponible pour ce polluant (fichiers models/<polluant>-<pays>-<profil>-<date>.joblib) :
+    celui qui couvre le plus de pays, puis le profil le plus gros, puis le plus récent. Ainsi, des modèles
+    « max » entraînés sur une autre machine et copiés dans models/ passent devant les petits modèles locaux."""
+    best, best_key = None, None
+    for f in MODELS_DIR.glob(f"{pollutant}-*.joblib"):
+        try:
+            art = joblib.load(f)
+        except (OSError, EOFError, ValueError):
+            log.warning("modèle illisible ignoré : %s", f.name)
+            continue
+        key = (len(art.get("countries", [])), PROFILE_RANK.get(art.get("profile"), 0),
+               str(art.get("trained_until", "")), f.stat().st_mtime)
+        if best_key is None or key > best_key:
+            best, best_key = art, key
+    if best is None:
         raise FileNotFoundError(f"aucun modèle {pollutant} : lancer python -m airwatch.ml.train")
-    art = joblib.load(files[-1])
-    art["booster"] = lgb.Booster(model_str=art["model"])
-    return art
+    best["booster"] = lgb.Booster(model_str=best["model"])
+    return best
 
 
 def forecast_all(pollutants: tuple[str, ...] = ("pm25", "pm10"), write_db: bool = True) -> pd.DataFrame:
